@@ -1,14 +1,70 @@
 pipeline {
-  agent any
-  stages {
-    stage('Deploy') {
-      steps {
-        sh 'rsync -av --delete --exclude=.git --exclude=Jenkinsfile --rsync-path="sudo rsync" ./ deploy@VM2-IP:/var/lib/docker/volumes/apachevol/_data/'
-      }
+    agent any
+    stages {
+        stage('download source code') {
+            steps {
+                git(
+                    url: 'https://github.com',
+                    branch: 'main',
+                    credentialsId: 'githubcred'
+                )
+            }
+        }
+        stage('listing the data') {
+            steps {
+                sh 'ls -a'
+            }
+        }
+        stage('docker container data') {
+            steps {
+                sh """
+                    rsync -av --delete ./ root@192.168.1.143:/var/lib/docker/volumes/apachevol/_data
+                """
+            }
+        }
+        stage('verify deployment') {
+            steps {
+                sh """
+                    curl -f http://192.168.1.143:8080
+                """
+            }
+        }
     }
-  }
-  post {
-    success { emailext to: 'you@gmail.com', subject: 'Deploy SUCCESS', body: "${env.BUILD_URL}" }
-    failure { emailext to: 'you@gmail.com', subject: 'Deploy FAILED', body: "${env.BUILD_URL}" }
-  }
+}
+post {
+    success {
+        emailext(
+            subject: "SUCCESS: StudentLab Deployment",
+            body: """
+Hello,
+
+StudentLab pipeline completed successfully.
+
+Job: ${env.JOB_NAME}
+Build Number: ${env.BUILD_NUMBER}
+Build URL: ${env.BUILD_URL}
+
+Your website has been deployed successfully.
+""",
+            to: "alokpal1647a@gmail.com"
+        )
+    }
+
+    failure {
+        emailext(
+            subject: "FAILURE: StudentLab Deployment",
+            body: """
+Hello,
+
+StudentLab pipeline failed.
+
+Job: ${env.JOB_NAME}
+Build Number: ${env.BUILD_NUMBER}
+Build URL: ${env.BUILD_URL}
+
+Please check the Jenkins console output.
+""",
+            to: "alokpal1647a@gmail.com"
+        )
+    }
 }
