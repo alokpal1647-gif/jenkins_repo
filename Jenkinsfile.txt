@@ -3,12 +3,12 @@ pipeline {
   stages {
     stage('Deploy') {
       steps {
-        sh 'rsync -av --delete --exclude=.git --exclude=Jenkinsfile --rsync-path="sudo rsync" ./deploy@192.168.1.143:/var/lib/docker/volumes/apachevol/_data/'
+        sh 'rsync -av --delete --exclude=.git --exclude=Jenkinsfile --rsync-path="sudo rsync" ./ deploy@VM2-IP:/var/lib/docker/volumes/apachevol/_data/'
       }
     }
   }
   post {
-    success { emailext to: 'alokpal1647@gmail.com', subject: 'Deploy SUCCESS', body: "${env.BUILD_URL}" }
-    failure { emailext to: 'alokpal1647@gmail.com', subject: 'Deploy FAILED', body: "${env.BUILD_URL}" }
+    success { emailext to: 'you@gmail.com', subject: 'Deploy SUCCESS', body: "${env.BUILD_URL}" }
+    failure { emailext to: 'you@gmail.com', subject: 'Deploy FAILED', body: "${env.BUILD_URL}" }
   }
 }
