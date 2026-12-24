@@ -3,7 +3,7 @@ pipeline {
   stages {
     stage('Deploy') {
       steps {
-        sh 'rsync -av --delete --exclude=.git --exclude=Jenkinsfile --rsync-path="sudo rsync" ./deploy@192.168.1.131:/var/lib/docker/volumes/apachevol/_data/'
+        sh 'rsync -av --delete --exclude=.git --exclude=Jenkinsfile --rsync-path="sudo rsync" ./deploy@192.168.1.143:/var/lib/docker/volumes/apachevol/_data/'
       }
     }
   }
